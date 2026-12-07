@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / frontend (later phases)
+node_modules/
+dist/
+
+# Model weights (downloaded, never committed)
+models/**/*.onnx
+vision-spike/models/
+
+# Local env / secrets
+.env
+.env.local
+
+# Tooling
+.remember/

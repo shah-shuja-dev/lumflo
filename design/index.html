@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><title>LumFlo - editor screens</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-latin-600-normal.woff2)}
+:root,[data-theme=dark]{
+  --page:#08080a;
+  --bg1:#17171b; --bg2:#0c0c0e; --dot:rgba(255,255,255,.07);
+  --surface:linear-gradient(150deg,#323237 0%,#242428 55%,#1f1f23 100%);
+  --panel:#1a1a1d; --field:#141416; --btn:linear-gradient(150deg,#2f2f34,#222226);
+  --text:#f4f4f6; --text2:#d2d2d8; --muted:#8e8e98; --border:rgba(255,255,255,.07); --hi:rgba(255,255,255,.09);
+  --raise:-6px -6px 16px rgba(255,255,255,.028), 10px 12px 26px rgba(0,0,0,.6);
+  --raise-s:-3px -3px 8px rgba(255,255,255,.03), 5px 6px 12px rgba(0,0,0,.5);
+  --sink:inset 3px 4px 9px rgba(0,0,0,.65), inset -2px -2px 6px rgba(255,255,255,.035);
+  --blue:#76b6fc; --yellow:#e6f65c; --green:#62df80; --red:#ff6669; --pink:#f08ad0; --violet:#a78bfa; --white:#f4f4f6;
+  --edge:rgba(255,255,255,.26); --edge-glow:rgba(255,255,255,.12);
+  --solid-bg:#fff; --solid-fg:#0e0e10; --run:#85eba9;
+  --glass:linear-gradient(150deg,rgba(62,54,72,.62),rgba(34,32,40,.58)); --glass-b:rgba(255,255,255,.14);
+  --sel-glow:rgba(230,246,92,.34); --sel-b:rgba(230,246,92,.42); --run-glow:rgba(118,182,252,.5); --run-b:rgba(118,182,252,.35);
+  --logo-dot:#e6f65c; --chip-ok:#62df80; --chip-bad:#ff6669; --chip-fg:#0a0a0c; --tabon:#fff; --tabon-fg:#111;
+  --shadow-dock:0 24px 60px rgba(0,0,0,.55);
+}
+[data-theme=light]{
+  --page:#d9dde5;
+  --bg1:#f1f3f7; --bg2:#e2e6ee; --dot:rgba(30,40,60,.13);
+  --surface:linear-gradient(150deg,#fbfcfe 0%,#eef0f5 60%,#e7eaf0 100%);
+  --panel:#e3e7ee; --field:#dce1e9; --btn:linear-gradient(150deg,#fbfcfe,#e9ecf2);
+  --text:#14171d; --text2:#2a2f39; --muted:#586070; --border:rgba(255,255,255,.85); --hi:rgba(255,255,255,.9);
+  --raise:-7px -7px 16px rgba(255,255,255,.95), 10px 12px 24px rgba(140,154,178,.42);
+  --raise-s:-3px -3px 8px rgba(255,255,255,.95), 5px 6px 12px rgba(140,154,178,.4);
+  --sink:inset 3px 3px 8px rgba(140,154,178,.5), inset -3px -3px 8px rgba(255,255,255,.95);
+  --blue:#3a8cf0; --yellow:#b8c91a; --green:#27b955; --red:#ef4a4f; --pink:#dc58b4; --violet:#7656ee; --white:#2a2f39;
+  --edge:rgba(40,52,75,.34); --edge-glow:rgba(255,255,255,.7);
+  --solid-bg:#14171d; --solid-fg:#fff; --run:#1e9f4b;
+  --glass:linear-gradient(150deg,rgba(255,255,255,.72),rgba(236,238,248,.6)); --glass-b:rgba(255,255,255,.95);
+  --sel-glow:rgba(184,201,26,.38); --sel-b:rgba(150,168,0,.5); --run-glow:rgba(58,140,240,.34); --run-b:rgba(58,140,240,.4);
+  --logo-dot:#a9bb00; --chip-ok:#27b955; --chip-bad:#ef4a4f; --chip-fg:#fff; --tabon:#14171d; --tabon-fg:#fff;
+  --shadow-dock:0 24px 50px rgba(120,134,160,.38);
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--page);font-family:Inter,system-ui,sans-serif;color:var(--text);font-feature-settings:"tnum" 1,"cv11" 1;-webkit-font-smoothing:antialiased}
+.ic{width:17px;height:17px;display:block;stroke-width:1.5}
+#stage{position:relative;width:1600px;height:1000px;margin:0 auto;overflow:hidden;
+  background:radial-gradient(1200px 800px at 50% 42%,var(--bg1),var(--bg2) 78%)}
+#stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1.1px,transparent 1.4px);background-size:24px 24px}
+.abs{position:absolute}
+/* buttons */
+.btn{display:flex;align-items:center;gap:8px;height:40px;padding:0 22px;border-radius:15px;background:var(--btn);box-shadow:var(--raise-s);border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text2)}
+.btn.icon{width:40px;padding:0;justify-content:center}
+.btn.solid{background:var(--solid-bg);color:var(--solid-fg);border:0;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.btn.sink{background:var(--field);box-shadow:var(--sink)}
+/* top bar */
+#logo{left:40px;top:28px;display:flex;align-items:center;gap:11px}
+#logo b{font-weight:600;font-size:20px;letter-spacing:-.4px}#logo b span{color:var(--muted);font-weight:500}
+#menu{left:250px;top:28px;display:flex;gap:10px}
+#tabs{left:50%;transform:translateX(-50%);top:28px;display:flex;gap:10px}
+#tabs .tab{min-width:230px;justify-content:space-between}
+#tabs .tab span{display:flex;align-items:center;gap:9px}#tabs .tab span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+#runbar{right:40px;top:28px;display:flex;gap:10px}
+.runsplit{display:flex;border-radius:15px;overflow:hidden;background:var(--btn);box-shadow:var(--raise-s);border:1px solid var(--border)}
+.runsplit>div{height:40px;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:13px;font-weight:600}
+.runsplit>div+div{border-left:1px solid rgba(128,128,140,.2);padding:0 11px}
+.runsplit .run{color:var(--run)}
+#wfname{left:50%;transform:translateX(-50%);top:90px;font-size:12px;color:var(--muted);display:flex;gap:10px}
+#wfname i{font-style:normal;opacity:.6}
+#xport{right:40px;top:100px;display:flex;gap:10px}
+/* nodes */
+.node{position:absolute}
+.node .label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;margin:0 0 11px 8px;color:var(--text)}
+.node .label::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--text);box-shadow:0 0 9px var(--text);opacity:.9}
+.node .label em{margin-left:auto;margin-right:4px;font-style:normal;font-size:11px;font-weight:500;color:var(--muted);padding:3px 9px;border-radius:99px;background:var(--field);box-shadow:var(--sink)}
+.card{background:var(--surface);border-radius:26px;padding:12px;box-shadow:var(--raise),inset 0 1px 0 var(--hi);border:1px solid var(--border);position:relative}
+.panel{background:var(--panel);border-radius:18px;padding:13px;box-shadow:var(--sink);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);height:20px;font-weight:500}
+.row.out{justify-content:flex-end}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:block;position:relative}
+.row .dot{margin-left:-18px;box-shadow:0 0 0 3.5px var(--panel),0 0 12px currentColor}
+.row.out .dot{margin-left:0;margin-right:-18px}
+.blue{background:var(--blue);color:var(--blue)}.yellow{background:var(--yellow);color:var(--yellow)}.green{background:var(--green);color:var(--green)}.red{background:var(--red)}.pink{background:var(--pink)}.violet{background:var(--violet);color:var(--violet)}.white{background:var(--white);color:var(--white)}
+.field{display:flex;align-items:center;justify-content:space-between;height:36px;border-radius:13px;background:var(--field);box-shadow:var(--sink);padding:0 13px;font-size:12px;font-weight:500;color:var(--text2)}
+.field small{color:var(--muted);font-size:11px;font-weight:500;margin-right:auto;padding-right:10px}
+.field .ic{width:15px;height:15px;color:var(--muted);margin-left:10px;flex:none}
+.stepper{display:flex;align-items:center;gap:10px}.stepper i{font-style:normal;color:var(--muted);font-size:9px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;font-weight:500;padding:5px 11px;border-radius:99px;background:var(--field);box-shadow:var(--sink);color:var(--text2)}
+.chip.on{background:var(--btn);box-shadow:var(--raise-s);border:1px solid var(--border)}
+.seg{display:flex;padding:3px;border-radius:13px;background:var(--field);box-shadow:var(--sink);gap:2px}
+.seg span{flex:1;text-align:center;font-size:11px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--muted)}
+.seg span.on{background:var(--tabon);color:var(--tabon-fg);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.selected .card{box-shadow:var(--raise),0 18px 36px -12px var(--sel-glow),inset 0 1px 0 var(--hi);border-color:var(--sel-b)}
+.selected .card::after{content:"";position:absolute;left:14%;right:14%;bottom:-16px;height:22px;background:var(--sel-glow);filter:blur(16px);z-index:-1;border-radius:50%}
+.running .card{border-color:var(--run-b);box-shadow:var(--raise),0 0 0 1px var(--run-b),inset 0 1px 0 var(--hi)}
+.running .card::after{content:"";position:absolute;right:-26px;top:-30px;width:170px;height:140px;background:radial-gradient(closest-side,var(--run-glow),transparent);filter:blur(12px);z-index:-1}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--green)!important}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+svg#edges{position:absolute;inset:0;pointer-events:none}
+svg#edges .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linecap:round}
+svg#edges .g{fill:none;stroke:var(--edge-glow);stroke-width:5;filter:blur(3px)}
+/* video */
+.video{height:200px;border-radius:18px;overflow:hidden;position:relative;background:#0b0c10;box-shadow:var(--sink)}
+.video svg{width:100%;height:100%;display:block}
+.cap{height:34px;padding:0 14px;border-radius:13px;font-size:12px;font-weight:500;background:var(--btn);color:var(--text2);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;box-shadow:var(--raise-s)}
+.cap span{display:flex;align-items:center;gap:8px}.cap span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--chip-bad);box-shadow:0 0 8px var(--chip-bad)}
+.cap em{font-style:normal;color:var(--muted)}
+.pbar{margin:16px auto 0;display:flex;gap:6px;align-items:center;padding:7px;border-radius:20px;background:var(--surface);box-shadow:var(--raise-s);border:1px solid var(--border);width:max-content}
+.pbar .btn{height:34px;min-width:34px;border-radius:12px;padding:0 9px;box-shadow:none;background:transparent;border:0;justify-content:center}
+.pbar .sep{width:1px;height:18px;background:rgba(128,128,140,.25)}
+/* results */
+.tbl{display:flex;flex-direction:column;gap:6px}
+.tr{display:grid;grid-template-columns:26px 1fr 54px 96px;align-items:center;height:32px;font-size:12px;font-weight:500;color:var(--text2);padding:0 6px 0 10px;border-radius:11px}
+.tr.h{height:20px;font-size:10px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.tr:not(.h){background:var(--field);box-shadow:var(--sink)}
+.tr .lab{display:inline-flex;align-items:center;gap:7px}.tr .lab i{width:7px;height:7px;border-radius:50%;display:block}
+.tr .sc{text-align:right;color:var(--text)}.tr .bx{text-align:right;color:var(--muted);font-size:11px}
+/* tools / dock */
+#tools{right:24px;top:300px;display:flex;flex-direction:column;gap:10px;padding:8px;border-radius:22px;background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--glass-b);box-shadow:var(--shadow-dock),inset 0 1px 0 rgba(255,255,255,.2)}
+#tools .btn{box-shadow:none;background:transparent;border:0;color:var(--text2)}
+#dock{left:50%;transform:translateX(-50%);bottom:34px;width:640px;border-radius:28px;padding:14px 14px 12px;background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-b);box-shadow:var(--shadow-dock),inset 0 1px 0 rgba(255,255,255,.2)}
+#dock .status{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:500;color:var(--text2);padding:6px 10px 14px}
+#dock .status b{color:var(--run);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+#dock .status b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--run);box-shadow:0 0 10px var(--run)}
+#dock .status .m{display:flex;align-items:center;gap:14px;color:var(--muted)}
+#dock .tabs{display:flex;gap:8px;align-items:center;justify-content:center}
+#dock .tabs .btn{width:46px;height:42px;padding:0;justify-content:center;background:transparent;box-shadow:none;border:0;border-radius:14px;color:var(--muted)}
+#dock .tabs .btn.on{background:var(--tabon);color:var(--tabon-fg);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+#dock .sep{width:1px;height:24px;background:rgba(128,128,140,.3);margin:0 8px}
+.stats{position:absolute;bottom:34px;font-size:11px;line-height:2;color:var(--muted);font-weight:500;letter-spacing:.3px}
+.stats b{color:var(--text);font-weight:600;margin-left:6px}
+#stl{left:40px}#str{right:40px;text-align:right}
+</style></head><body>
+<div id="stage">
+<svg id="edges" width="1600" height="1000"></svg>
+
+<div id="logo" class="abs">
+  <svg width="42" height="42" viewBox="0 0 56 56" fill="none">
+    <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="2.8"/>
+    <path d="M12.5 33c5.5-14 11 8.5 18-5.5 2.8-5.6 7-8.5 12.5-8.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="43.5" cy="19.5" r="4.6" fill="var(--logo-dot)"/>
+  </svg>
+  <b>Lum<span>Flo</span></b>
+</div>
+<div id="menu" class="abs"><div class="btn">Workflow</div><div class="btn">Edit</div><div class="btn">Help</div></div>
+
+<div id="tabs" class="abs"><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m15 18-6-6 6-6" />
+</svg></div><div class="btn sink tab"><span>Hard-hat check</span><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M18 6 6 18" />
+  <path d="m6 6 12 12" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg></div></div>
+<div id="wfname" class="abs">person → hard hat <i>·</i> v1 <i>·</i> saved just now</div>
+
+<div id="runbar" class="abs">
+  <div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="1" />
+  <circle cx="12" cy="5" r="1" />
+  <circle cx="12" cy="19" r="1" />
+</svg></div>
+  <div class="runsplit"><div class="run"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg> Run</div><div><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m6 9 6 6 6-6" />
+</svg></div></div>
+  <div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+  <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+  <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</svg></div>
+</div>
+<div id="xport" class="abs"><div class="btn solid"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+</svg> Export</div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg> Import</div></div>
+
+<!-- Source -->
+<div class="node" style="left:46px;top:372px;width:236px"><div class="label">Source<em class="live">Live</em></div>
+ <div class="card"><div class="panel">
+  <div class="row out">frame <i class="dot blue" id="p-src-frame"></i></div>
+  <div class="field"><small>Camera</small><span>Webcam</span><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m6 9 6 6 6-6" />
+</svg></div>
+  <div class="field"><small>Sample rate</small><span class="stepper"><i>◀</i> 3 fps <i>▶</i></span></div>
+ </div></div></div>
+
+<!-- Detect (selected) -->
+<div class="node selected" style="left:330px;top:196px;width:262px"><div class="label">Detect<em>142 ms</em></div>
+ <div class="card"><div class="panel">
+  <div class="row"><i class="dot blue" id="p-det-frame"></i>frame</div>
+  <div class="row out">detections <i class="dot yellow" id="p-det-out"></i></div>
+  <div class="field"><small>Model</small><span>YOLOX-tiny</span><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m6 9 6 6 6-6" />
+</svg></div>
+  <div class="chips"><span class="chip on">person</span><span class="chip">+ class</span></div>
+  <div class="field"><small>Confidence</small><span class="stepper"><i>◀</i> 0.35 <i>▶</i></span></div>
+ </div></div></div>
+
+<!-- Crop -->
+<div class="node" style="left:640px;top:452px;width:206px"><div class="label">Crop<em>1 ms</em></div>
+ <div class="card"><div class="panel">
+  <div class="row"><i class="dot blue" id="p-crop-frame"></i>frame</div>
+  <div class="row"><i class="dot yellow" id="p-crop-det"></i>detections</div>
+  <div class="row out">crops <i class="dot violet" id="p-crop-out"></i></div>
+  <div class="field"><small>Padding</small><span class="stepper"><i>◀</i> 8 px <i>▶</i></span></div>
+ </div></div></div>
+
+<!-- Classify (running) -->
+<div class="node running" style="left:880px;top:206px;width:262px"><div class="label">Classify<em>9 ms</em></div>
+ <div class="card"><div class="panel">
+  <div class="row"><i class="dot violet" id="p-cls-in"></i>crops</div>
+  <div class="row out">labels <i class="dot green" id="p-cls-out"></i></div>
+  <div class="field"><small>Model</small><span>hard-hat-cls</span><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m6 9 6 6 6-6" />
+</svg></div>
+  <div class="chips"><span class="chip on">hat</span><span class="chip on">no hat</span><span class="chip">from model</span></div>
+ </div></div></div>
+
+<!-- Serialize -->
+<div class="node" style="left:880px;top:546px;width:262px"><div class="label">Serialize<em>&lt; 1 ms</em></div>
+ <div class="card"><div class="panel">
+  <div class="row"><i class="dot green" id="p-ser-lab"></i>labels</div>
+  <div class="row"><i class="dot yellow" id="p-ser-det"></i>detections</div>
+  <div class="row out">records <i class="dot white" id="p-ser-out"></i></div>
+  <div class="seg"><span class="on">JSON</span><span>CSV</span><span>TXT</span></div>
+ </div></div></div>
+
+<!-- Live preview -->
+<div class="node" style="left:1176px;top:150px;width:316px"><div class="label">Live preview<em class="live">3.1 fps</em></div>
+ <div class="card"><div class="panel" style="padding:12px 13px 13px;gap:8px">
+  <div class="row"><i class="dot blue" id="p-pv-frame"></i>frame</div>
+  <div class="row"><i class="dot yellow" id="p-pv-det"></i>detections</div>
+  <div class="row"><i class="dot green" id="p-pv-lab"></i>labels</div>
+  <div class="video">
+   <svg viewBox="0 0 300 208" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46556a"/><stop offset=".6" stop-color="#2a3442"/><stop offset="1" stop-color="#1a212b"/></linearGradient>
+     <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f48"/><stop offset="1" stop-color="#1b1e24"/></linearGradient>
+     <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f2a900"/></linearGradient>
+     <linearGradient id="skinA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3b08a"/><stop offset="1" stop-color="#c58a64"/></linearGradient>
+     <linearGradient id="skinB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c08a68"/><stop offset="1" stop-color="#8f5f43"/></linearGradient>
+     <linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3c"/><stop offset="1" stop-color="#e86a10"/></linearGradient>
+     <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
+     <radialGradient id="shaft" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#cfe3ff" stop-opacity=".55"/><stop offset="1" stop-color="#cfe3ff" stop-opacity="0"/></radialGradient>
+     <filter id="bl"><feGaussianBlur stdDeviation="2.4"/></filter><filter id="bl2"><feGaussianBlur stdDeviation="6"/></filter>
+     <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0"/></filter>
+    </defs>
+    <rect width="300" height="208" fill="url(#wall)"/>
+    <g filter="url(#bl)">
+      <rect x="20" y="20" width="62" height="48" rx="3" fill="#8fb4e8" opacity=".55"/><rect x="104" y="14" width="62" height="54" rx="3" fill="#9cc0f2" opacity=".5"/><rect x="190" y="22" width="70" height="46" rx="3" fill="#7fa6dc" opacity=".45"/>
+      <rect x="0" y="86" width="300" height="3" fill="#0f141b" opacity=".6"/>
+      <rect x="30" y="92" width="26" height="40" fill="#e0902a" opacity=".5"/><rect x="236" y="96" width="30" height="36" fill="#3b82c4" opacity=".5"/>
+    </g>
+    <path d="M70 0 L130 0 L170 150 L40 150Z" fill="url(#shaft)" filter="url(#bl2)" opacity=".7"/>
+    <rect y="136" width="300" height="72" fill="url(#floor)"/>
+    <g stroke="#5a616c" stroke-width=".7" opacity=".4"><path d="M0 150H300M0 170H300M0 196H300"/><path d="M150 136 L40 208M150 136 L260 208M150 136 L150 208"/></g>
+    <!-- worker A (hat) -->
+    <g>
+     <ellipse cx="96" cy="206" rx="58" ry="7" fill="#000" opacity=".35"/>
+     <path d="M44 208 C44 156 62 128 96 126 C130 128 148 156 148 208Z" fill="#2c3d58"/>
+     <path d="M62 140 C70 132 80 128 90 127 L84 208 L56 208Z" fill="url(#vest)"/><path d="M130 140 C122 132 112 128 102 127 L108 208 L136 208Z" fill="url(#vest)"/>
+     <path d="M62 168H86M60 186H84M106 168H130M108 186H132" stroke="#f3f3f0" stroke-width="3.2" opacity=".85"/>
+     <rect x="88" y="108" width="16" height="22" rx="6" fill="#c58a64"/>
+     <ellipse cx="96" cy="94" rx="18" ry="21" fill="url(#skinA)"/>
+     <path d="M74 88 C74 62 118 62 118 88 L124 91 C124 94 68 94 68 91Z" fill="url(#hat)"/>
+     <path d="M82 70 C90 64 104 64 110 70" stroke="#fff" stroke-width="2.2" fill="none" opacity=".55" stroke-linecap="round"/>
+     <rect x="93" y="62" width="6" height="26" rx="3" fill="#ffd34d" opacity=".9"/>
+     <circle cx="89" cy="97" r="1.6" fill="#2a1a10"/><circle cx="104" cy="97" r="1.6" fill="#2a1a10"/><path d="M91 107 Q96.5 110 102 107" stroke="#7a4a35" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- worker B (no hat) -->
+    <g>
+     <ellipse cx="214" cy="208" rx="54" ry="7" fill="#000" opacity=".35"/>
+     <path d="M166 210 C166 162 184 134 214 132 C244 134 262 162 262 210Z" fill="#5b616d"/>
+     <path d="M190 140 C196 154 232 154 238 140 C232 134 196 134 190 140Z" fill="#474d58"/>
+     <rect x="206" y="116" width="16" height="22" rx="6" fill="#8f5f43"/>
+     <ellipse cx="214" cy="102" rx="17" ry="20" fill="url(#skinB)"/>
+     <path d="M196 98 C194 76 234 74 232 98 C230 88 220 84 214 84 C206 84 198 88 196 98Z" fill="#1d1511"/>
+     <circle cx="208" cy="104" r="1.6" fill="#1a110c"/><circle cx="221" cy="104" r="1.6" fill="#1a110c"/><path d="M209 113 Q214.5 115.5 220 113" stroke="#4f2f20" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect width="300" height="208" fill="url(#vig)"/>
+    <rect width="300" height="208" filter="url(#grain)" opacity=".16"/>
+    <!-- detection overlays -->
+    <g fill="none" stroke="#e6f65c" stroke-width="1.6" stroke-linecap="round">
+      <path d="M46 66V54Q46 48 52 48H64M138 48H150Q156 48 156 54V66M46 190V202Q46 208 52 208H64M138 208H150Q156 208 156 202V190"/>
+      <path d="M164 74V62Q164 56 170 56H182M246 56H258Q264 56 264 62V74M164 196V204Q164 208 168 208H182M246 208H258Q264 208 264 204V196"/>
+    </g>
+    <g font-family="Inter" font-size="9.5" font-weight="600">
+      <rect x="46" y="31" width="74" height="15" rx="7.5" fill="var(--chip-ok)"/><text x="54" y="41.5" fill="var(--chip-fg)">hat  0.94</text>
+      <rect x="164" y="39" width="86" height="15" rx="7.5" fill="var(--chip-bad)"/><text x="172" y="49.5" fill="var(--chip-fg)">no hat  0.88</text>
+    </g>
+    <g font-family="Inter" font-size="8" font-weight="600" fill="#fff" opacity=".85"><circle cx="20" cy="14" r="3" fill="#ff5a5f"/><text x="27" y="17">CAM 01</text><text x="236" y="17">14:29:07</text></g>
+   </svg>
+   </div>
+  <div class="cap"><span>2 people · 1 without hat</span><em>frame 1,284</em></div>
+ </div></div>
+ <div class="pbar"><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M15 3h6v6" />
+  <path d="m21 3-7 7" />
+  <path d="m3 21 7-7" />
+  <path d="M9 21H3v-6" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
+  <circle cx="12" cy="13" r="3" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg></div><span class="sep"></span><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+</svg></div></div>
+</div>
+
+<!-- Results -->
+<div class="node" style="left:1176px;top:652px;width:316px"><div class="label">Results<em>JSON</em></div>
+ <div class="card"><div class="panel" style="gap:8px">
+  <div class="row"><i class="dot white" id="p-res-in"></i>records</div>
+  <div class="tbl">
+   <div class="tr h"><span>#</span><span>Label</span><span style="text-align:right">Score</span><span style="text-align:right">Box</span></div>
+   <div class="tr"><span>1</span><span class="lab"><i style="background:var(--green)"></i>hat</span><span class="sc">0.94</span><span class="bx">50,52,90,160</span></div>
+   <div class="tr"><span>2</span><span class="lab"><i style="background:var(--red)"></i>no hat</span><span class="sc">0.88</span><span class="bx">168,60,86,156</span></div>
+  </div>
+ </div></div></div>
+
+<div id="tools" class="abs"><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+  <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+  <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+  <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+</svg></div><div class="btn icon"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+  <path d="M15 5.764v15" />
+  <path d="M9 3.236v15" />
+</svg></div></div>
+
+<div id="dock" class="abs">
+  <div class="status"><b>Running</b>
+   <div class="m"><svg width="86" height="22" viewBox="0 0 86 22" fill="none"><path d="M1 15 C8 8,12 17,19 11 S31 5,38 12 S50 18,57 9 S70 4,85 8" stroke="var(--run)" stroke-width="1.6" stroke-linecap="round"/></svg><span>00:42</span><span>3.1 fps</span></div></div>
+  <div class="tabs">
+    <div class="btn on"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M12 7v5l4 2" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+  <path d="m3.3 7 8.7 5 8.7-5" />
+  <path d="M12 22V12" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
+  <rect x="2" y="6" width="14" height="12" rx="2" />
+</svg></div>
+    <div class="sep"></div><div class="btn" id="themeBtn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg></div><div class="btn"><svg class="ic"
+  
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+  <circle cx="12" cy="12" r="3" />
+</svg></div>
+  </div>
+</div>
+<div id="stl" class="stats abs"><div>FPS<b>3.1</b></div><div>DETECT<b>142 ms</b></div><div>CLASSIFY<b>9 ms</b></div></div>
+<div id="str" class="stats abs"><div>DROPPED<b>3</b></div><div>RAM<b>1.4 GB</b></div><div>NODES<b>6</b></div></div>
+</div>
+
+<script>
+const stage=document.getElementById('stage'), svg=document.getElementById('edges');
+function pt(id){const r=document.getElementById(id).getBoundingClientRect(), s=stage.getBoundingClientRect();return[r.left-s.left+r.width/2,r.top-s.top+r.height/2]}
+function edge(a,b,dy=0){const [x1,y1]=pt(a),[x2,y2]=pt(b),dx=Math.max(70,Math.abs(x2-x1)*.5);
+ const d=`M${x1},${y1} C${x1+dx},${y1+dy} ${x2-dx},${y2+dy} ${x2},${y2}`;
+ for(const c of ['g','e']){const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('class',c);svg.appendChild(p)}}
+document.fonts.ready.then(()=>{
+ edge('p-src-frame','p-det-frame');
+ edge('p-src-frame','p-crop-frame',40);
+ edge('p-det-out','p-crop-det');
+ edge('p-crop-out','p-cls-in');
+ edge('p-cls-out','p-ser-lab');
+ edge('p-det-out','p-ser-det',30);
+ edge('p-cls-out','p-pv-lab');
+ edge('p-det-out','p-pv-det',-60);
+ edge('p-src-frame','p-pv-frame',-140);
+ edge('p-ser-out','p-res-in');
+ document.body.dataset.ready=1;
+});
+</script>
+</body></html>
