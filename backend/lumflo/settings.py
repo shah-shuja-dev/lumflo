@@ -59,6 +59,12 @@ CHANNEL_LAYERS = {
 # Per-run record files (plan.md section 4.3: records persisted to the run store).
 RUNS_DIR = os.environ.get('LUMFLO_RUNS_DIR', str(BASE_DIR / 'runs'))
 
+# Model registry: repo-root models/ (manifests + gitignored weights).
+MODELS_DIR = os.environ.get('LUMFLO_MODELS_DIR', str(BASE_DIR.parent / 'models'))
+
+# Inference threads (spike: 1 is fastest on the 2-core i7-6500U; plan s13).
+INFER_THREADS = int(os.environ.get('LUMFLO_INFER_THREADS', '1'))
+
 # Worker guardrails. The worker refuses a model that would push RSS over the
 # ceiling (plan.md section 10). RTSP urls are encrypted with this Fernet key
 # (plan.md risk 9); unset => a per-process key, fine for dev, not for restarts.
