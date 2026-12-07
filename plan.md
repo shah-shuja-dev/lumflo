@@ -217,7 +217,7 @@ For detectors, `output.decoder` names how to read the raw output (`yolox`, `yolo
 | Detect | **YOLOX-nano (416 px) — chosen default** | Apache-2.0 | **Measured i7-6500U: 58 ms detect / 81 ms e2e / ~11 fps / 121 MB @ 1 thread (2026-12-07)** |
 | Detect (alt) | RTMDet-tiny via MMDeploy | Apache-2.0 | Unverified |
 | Classify (demo A) | Hard-hat / no-hat tiny classifier | depends on dataset | **Does not exist yet** — see §12 risk 1 |
-| Classify (demo B) | MobileNet-class ImageNet model → vehicle type | check weights licence | Fallback; works with stock classes |
+| Classify (demo B) — **chosen for v1** | MobileNetV2 ImageNet (`mobilenet-imagenet`) → type | ONNX Zoo Apache-2.0 / torchvision BSD-3 | **Runs on i7-6500U (spike + engine e2e)** |
 | Segment | SAM2 Hiera-Tiny, MobileSAM/EdgeSAM fallback | Apache-2.0 | Unverified ONNX export path |
 | YOLO (optional) | Ultralytics export | **AGPL-3.0** | Adapter only, never bundled |
 
@@ -310,7 +310,7 @@ Time figures are rough effort estimates, not commitments.
 | Phase | Deliverable | Done when | Est. |
 |---|---|---|---|
 | **0. Spike** | `vision-spike/bench.py` run on your laptop | You send `spike_results.json`; we pick default models and thread count from real numbers. | 1–2 days (you run it) |
-| **1. Engine** | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | Unit tests pass; the hard-hat workflow runs headless on a video file and writes JSON/CSV/TXT. | 4–6 days |
+| **1. Engine** ✅ | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | **Done 2026-12-07: 25 tests pass; `people-count` runs headless on vtest.avi → JSON/CSV/TXT. `vehicle-type` validated, runs on any vehicle clip via `--source`.** | 4–6 days |
 | **2. API + sources** | Django, DRF, Channels, worker, Redis; webcam, RTSP, file sources; model registry and import wizard backend | `docker compose up` runs the workflow from the API; drop-oldest verified under a slowed model. | 5–7 days |
 | **3. Editor UI** | React Flow canvas, custom nodes, model-aware pickers, run controls, live preview + overlays, results table, downloads | A new user builds the demo workflow from scratch in under 5 minutes. | 7–10 days |
 | **4. Design pass** | Final dark and light themes, low-power mode, component sheet, accessibility checks | Matches approved screens side by side; WCAG AA on text; keyboard-operable canvas. | 4–5 days |
@@ -352,6 +352,7 @@ Time figures are rough effort estimates, not commitments.
 - yolox_nano @ 1 thread: detect p50 58.3 ms, classify p50 23.2 ms, e2e p50 80.7 ms, **11.16 fps**, peak RSS 121 MB.
 - Thread count is counterproductive here: nano drops to 9.0 fps (2 thr) and 7.4 fps (4 thr); tiny is slower than nano throughout. Default thread count = 1.
 - `spike_results.json` saved in `vision-spike/`. Caveat: only 1.4 GB system RAM was free (heavy apps not closed), so the *system* baseline is skewed; process RSS is clean.
+- **Engine (Phase 1) e2e, 2026-12-07:** detect→crop→classify→serialize runs headless on video (OpenCV `vtest.avi`); 25 tests pass (validator, restricted expr, exporter goldens, e2e); CLI writes JSON/CSV/TXT. Verified in the `.venv` on this laptop, not just a container.
 
 **Verified (in this container, not on your laptop):**
 - YOLOX-nano and YOLOX-tiny ONNX download and run; output shape `(1, 3549, 85)` matches the decoder.
