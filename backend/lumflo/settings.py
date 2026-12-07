@@ -29,21 +29,50 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',                 # must precede staticfiles so runserver uses ASGI
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'channels',
     'rest_framework',
     'api',
 ]
+
+ASGI_APPLICATION = 'lumflo.asgi.application'
+
+# Channel layer: real Redis when LUMFLO_REDIS_URL is set (docker compose),
+# otherwise an in-process layer so a plain `runserver` and the test suite work
+# with no broker. See plan.md section 4.1.
+_redis_url = os.environ.get("LUMFLO_REDIS_URL")
+CHANNEL_LAYERS = {
+    'default': (
+        {'BACKEND': 'channels_redis.core.RedisChannelLayer',
+         'CONFIG': {'hosts': [_redis_url]}}
+        if _redis_url else
+        {'BACKEND': 'channels.layers.InMemoryChannelLayer'}
+    )
+}
+
+# Per-run record files (plan.md section 4.3: records persisted to the run store).
+RUNS_DIR = os.environ.get('LUMFLO_RUNS_DIR', str(BASE_DIR / 'runs'))
+
+# Worker guardrails. The worker refuses a model that would push RSS over the
+# ceiling (plan.md section 10). RTSP urls are encrypted with this Fernet key
+# (plan.md risk 9); unset => a per-process key, fine for dev, not for restarts.
+MEM_CEILING_MB = int(os.environ.get('LUMFLO_MEM_CEILING_MB', '1500'))
+RTSP_KEY = os.environ.get('LUMFLO_RTSP_KEY', '')
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
         'rest_framework.renderers.BrowsableAPIRenderer',
     ],
+    # The run results endpoint reads ?format=json|csv|txt itself (plan s7), so
+    # stop DRF from claiming that query param for renderer negotiation.
+    'URL_FORMAT_OVERRIDE': None,
 }
 
 MIDDLEWARE = [

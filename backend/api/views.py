@@ -2,14 +2,26 @@ import json
 from pathlib import Path
 
 from django.conf import settings
+from django.http import HttpResponse
 from rest_framework import status, views, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from engine.export import export as export_records
 from engine.graph import Graph, GraphError, validate as validate_graph
 
-from .models import Workflow
-from .serializers import WorkflowSerializer
+from .crypto import encrypt_url
+from .models import Run, Workflow
+from .serializers import RunSerializer, WorkflowSerializer
+
+_CTYPE = {"json": "application/json", "csv": "text/csv", "txt": "text/plain"}
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(ln) for ln in path.read_text(encoding="utf-8").splitlines()
+            if ln.strip()]
 
 # repo-root models/ dir (settings.BASE_DIR is backend/)
 MODELS_DIR = Path(settings.BASE_DIR).parent / "models"
@@ -33,6 +45,46 @@ class WorkflowViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get"])
     def export(self, request, pk=None):
         return Response(self.get_object().graph)
+
+    @action(detail=True, methods=["get", "post"])
+    def runs(self, request, pk=None):
+        """GET lists this workflow's runs; POST queues a new one. An rtsp
+        source url is encrypted at rest; file paths stay as given."""
+        wf = self.get_object()
+        if request.method == "GET":
+            return Response(RunSerializer(wf.runs.all(), many=True).data)
+        kind = request.data.get("source_kind", "")
+        ref = request.data.get("source", "") or ""
+        if kind == "rtsp":
+            ref = encrypt_url(ref)
+        run = Run.objects.create(
+            workflow=wf, source_kind=kind, source_ref=ref,
+            params=request.data.get("params", {}) or {})
+        return Response(RunSerializer(run).data, status=status.HTTP_201_CREATED)
+
+
+class RunViewSet(viewsets.ReadOnlyModelViewSet):
+    """Read a run's status/counts, stop it, or download its records."""
+    queryset = Run.objects.all()
+    serializer_class = RunSerializer
+
+    @action(detail=True, methods=["post"])
+    def stop(self, request, pk=None):
+        run = self.get_object()
+        if run.status in (Run.QUEUED, Run.RUNNING):
+            run.status = Run.STOPPING
+            run.save(update_fields=["status"])
+        return Response(RunSerializer(run).data)
+
+    @action(detail=True, methods=["get"])
+    def results(self, request, pk=None):
+        run = self.get_object()
+        fmt = request.query_params.get("format", "json").lower()
+        if fmt not in _CTYPE:
+            return Response({"error": f"unknown format {fmt!r} (json|csv|txt)"},
+                            status=status.HTTP_400_BAD_REQUEST)
+        text = export_records(_read_jsonl(run.jsonl_path), fmt)
+        return HttpResponse(text, content_type=_CTYPE[fmt])
 
 
 class ModelsList(views.APIView):
