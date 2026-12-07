@@ -24,6 +24,8 @@ def main(argv=None) -> int:
     pr.add_argument("--threads", type=int, default=1)
     pr.add_argument("--out-dir", default=".")
     pr.add_argument("--max-frames", type=int)
+    pr.add_argument("--formats",
+                    help="comma list (json,csv,txt) overriding serialize formats")
 
     pv = sub.add_parser("validate", help="validate a workflow and exit")
     pv.add_argument("workflow")
@@ -49,7 +51,10 @@ def main(argv=None) -> int:
     records = result["records"]
 
     sers = [n for n in g.nodes if n.type == "serialize"]
-    fmts = {n.params.get("format", "json") for n in sers} or {"json"}
+    if a.formats:
+        fmts = {f.strip() for f in a.formats.split(",") if f.strip()}
+    else:
+        fmts = {n.params.get("format", "json") for n in sers} or {"json"}
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = Path(a.workflow).stem

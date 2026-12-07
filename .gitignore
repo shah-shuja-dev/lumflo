@@ -18,5 +18,9 @@ vision-spike/models/
 .env
 .env.local
 
+# Run outputs and large test fixtures (videos)
+out/
+backend/tests/fixtures/
+
 # Tooling
 .remember/

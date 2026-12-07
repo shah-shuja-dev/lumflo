@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "vehicle-type",
+  "nodes": [
+    {"id": "src",  "type": "source.file", "params": {"fps": 3}, "pos": [46, 372]},
+    {"id": "det",  "type": "detect",      "params": {"model": "yolox-nano", "classes": ["car", "bus", "truck", "motorcycle", "bicycle"], "conf": 0.35}, "pos": [320, 300]},
+    {"id": "crop", "type": "crop",        "params": {"padding": 8, "max_crops": 4}, "pos": [580, 420]},
+    {"id": "cls",  "type": "classify",    "params": {"model": "mobilenet-imagenet", "topk": 3}, "pos": [840, 420]},
+    {"id": "ser",  "type": "serialize",   "params": {"format": "json", "fields": ["id", "class_name", "score", "label", "label_score", "box"]}, "pos": [1100, 340]},
+    {"id": "out",  "type": "results",     "params": {}, "pos": [1360, 340]}
+  ],
+  "edges": [
+    {"from": ["src", "frame"],      "to": ["det", "frame"]},
+    {"from": ["src", "frame"],      "to": ["crop", "frame"]},
+    {"from": ["det", "detections"], "to": ["crop", "detections"]},
+    {"from": ["crop", "crops"],     "to": ["cls", "crops"]},
+    {"from": ["cls", "labels"],     "to": ["ser", "labels"]},
+    {"from": ["det", "detections"], "to": ["ser", "detections"]},
+    {"from": ["ser", "records"],    "to": ["out", "records"]}
+  ]
+}

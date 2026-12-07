@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumflo-engine"
+version = "0.1.0"
+description = "LumFlo vision-workflow engine (typed graph, validator, executor, exporters). No Django dependency."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy<2", "opencv-python-headless", "onnxruntime"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+lumflo = "engine.cli:main"
+
+[tool.setuptools]
+packages = ["engine"]
