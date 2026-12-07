@@ -30,3 +30,6 @@ backend/tests/fixtures/
 
 # Django
 *.sqlite3
+
+# Internal handoff scratch (not for the public repo)
+notes.txt
