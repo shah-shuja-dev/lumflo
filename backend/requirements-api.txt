@@ -1,0 +1,4 @@
+# LumFlo web/API stack. The engine itself is Django-free (see pyproject.toml);
+# install this only for the Django + DRF API layer.
+Django>=4.2,<5.1
+djangorestframework>=3.15
