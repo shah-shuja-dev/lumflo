@@ -115,7 +115,7 @@ class InferenceBackend(Protocol):
     def unload(self, handle: ModelHandle) -> None: ...
 ```
 
-- **OnnxRuntimeBackend:** `intra_op_threads` from settings (default from spike results), sequential execution, graph optimisation on.
+- **OnnxRuntimeBackend:** `intra_op_threads` from settings, **default 1** (spike: on the 2C/4T i7-6500U, 2 and 4 threads were *slower* — contention), sequential execution, graph optimisation on.
 - **Model residency:** at most **two models resident** by default; others loaded lazily and evicted (LRU). SAM-class models are evicted immediately after use.
 - **TritonBackend:** HTTP/gRPC client against a CPU Triton. Same interface; selected per model. Documented as **supported but only claimed verified once tested** (§13).
 
@@ -214,7 +214,7 @@ For detectors, `output.decoder` names how to read the raw output (`yolox`, `yolo
 
 | Role | Candidate | Licence | Status |
 |---|---|---|---|
-| Detect | YOLOX-nano / YOLOX-tiny (416 px) | Apache-2.0 | Downloads and runs; speed unmeasured on target |
+| Detect | **YOLOX-nano (416 px) — chosen default** | Apache-2.0 | **Measured i7-6500U: 58 ms detect / 81 ms e2e / ~11 fps / 121 MB @ 1 thread (2026-12-07)** |
 | Detect (alt) | RTMDet-tiny via MMDeploy | Apache-2.0 | Unverified |
 | Classify (demo A) | Hard-hat / no-hat tiny classifier | depends on dataset | **Does not exist yet** — see §12 risk 1 |
 | Classify (demo B) | MobileNet-class ImageNet model → vehicle type | check weights licence | Fallback; works with stock classes |
@@ -348,6 +348,11 @@ Time figures are rough effort estimates, not commitments.
 
 ## 13. Verified vs unverified (honest status)
 
+**Verified on the target i7-6500U (2026-12-07 webcam spike, real MobileNetV2 classifier, 1 person/frame):**
+- yolox_nano @ 1 thread: detect p50 58.3 ms, classify p50 23.2 ms, e2e p50 80.7 ms, **11.16 fps**, peak RSS 121 MB.
+- Thread count is counterproductive here: nano drops to 9.0 fps (2 thr) and 7.4 fps (4 thr); tiny is slower than nano throughout. Default thread count = 1.
+- `spike_results.json` saved in `vision-spike/`. Caveat: only 1.4 GB system RAM was free (heavy apps not closed), so the *system* baseline is skewed; process RSS is clean.
+
 **Verified (in this container, not on your laptop):**
 - YOLOX-nano and YOLOX-tiny ONNX download and run; output shape `(1, 3549, 85)` matches the decoder.
 - Crop → classify code path runs (synthetic MobileNet-shaped network).
@@ -356,7 +361,7 @@ Time figures are rough effort estimates, not commitments.
 - Design screens render in dark and light.
 
 **Not verified:**
-- **Any speed or RAM number on the i7-6500U.** The spike must run on your machine.
+- ~~Any speed or RAM number on the i7-6500U~~ — **done 2026-12-07** (see the verified block above).
 - Detection accuracy of the decoder on real footage (no people in my test frames).
 - Any real hard-hat classifier, MMPretrain/MMDeploy export, SAM2 ONNX export, RTSP ingestion, WebSocket webcam streaming, Triton on CPU.
 - Light-theme palette approval (derived, not from a reference).
