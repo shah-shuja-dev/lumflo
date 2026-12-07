@@ -1,0 +1,12 @@
+**/__pycache__/
+**/*.pyc
+**/.venv/
+vision-spike/.venv/
+backend/db.sqlite3
+backend/runs/
+**/*.egg-info/
+.git/
+frontend/node_modules/
+out/
+*.onnx
+notes.txt

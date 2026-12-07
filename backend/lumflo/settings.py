@@ -118,7 +118,9 @@ WSGI_APPLICATION = 'lumflo.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        # LUMFLO_DB_PATH lets web and worker share one SQLite file on a mounted
+        # volume (docker compose). Postgres is an opt-in profile (plan s4.1).
+        'NAME': os.environ.get('LUMFLO_DB_PATH', str(BASE_DIR / 'db.sqlite3')),
     }
 }
 

@@ -1,0 +1,78 @@
+# LumFlo stack (plan.md s4.1). `docker compose up` brings web + worker + redis.
+# Optional profiles: `--profile postgres`, `--profile triton`.
+#
+# Weights are gitignored, so models/ is mounted read-only; run
+# `python scripts/fetch_models.py` on the host first. Web and worker share one
+# SQLite file on the lumflo-data volume.
+
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: sh -c "python manage.py migrate && daphne -b 0.0.0.0 -p 8000 lumflo.asgi:application"
+    environment:
+      LUMFLO_REDIS_URL: redis://redis:6379/0
+      LUMFLO_SECRET_KEY: ${LUMFLO_SECRET_KEY:-dev-insecure-change-me}
+      LUMFLO_DEBUG: "0"
+      LUMFLO_DB_PATH: /data/db.sqlite3
+      LUMFLO_RUNS_DIR: /data/runs
+      LUMFLO_RTSP_KEY: ${LUMFLO_RTSP_KEY:-}
+      LUMFLO_MEM_CEILING_MB: ${LUMFLO_MEM_CEILING_MB:-1500}
+    volumes:
+      - ./models:/app/models:ro
+      - ./backend/tests/fixtures:/app/backend/tests/fixtures:ro
+      - lumflo-data:/data
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    # wait for web to create+migrate the shared DB, then poll for runs
+    command: sh -c "sleep 4 && python manage.py run_worker"
+    environment:
+      LUMFLO_REDIS_URL: redis://redis:6379/0
+      LUMFLO_SECRET_KEY: ${LUMFLO_SECRET_KEY:-dev-insecure-change-me}
+      LUMFLO_DB_PATH: /data/db.sqlite3
+      LUMFLO_RUNS_DIR: /data/runs
+      LUMFLO_RTSP_KEY: ${LUMFLO_RTSP_KEY:-}
+      LUMFLO_MEM_CEILING_MB: ${LUMFLO_MEM_CEILING_MB:-1500}
+    volumes:
+      - ./models:/app/models:ro
+      - ./backend/tests/fixtures:/app/backend/tests/fixtures:ro
+      - lumflo-data:/data
+    depends_on:
+      - redis
+      - web
+
+  # Opt-in Postgres (plan: SQLite is the default light self-host). App DB wiring
+  # to Postgres is a stretch item; this just stands the server up.
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: lumflo
+      POSTGRES_USER: lumflo
+      POSTGRES_PASSWORD: ${LUMFLO_PG_PASSWORD:-lumflo}
+    volumes:
+      - lumflo-pg:/var/lib/postgresql/data
+
+  # Opt-in CPU Triton (multi-GB image; only pulled when the profile is used).
+  triton:
+    image: nvcr.io/nvidia/tritonserver:24.08-py3
+    profiles: ["triton"]
+    command: tritonserver --model-repository=/models/triton
+    volumes:
+      - ./models:/models:ro
+
+volumes:
+  lumflo-data:
+  lumflo-pg:
