@@ -98,6 +98,38 @@ def test_cycle():
             "cycle")
 
 
+def test_filter_detections_source_valid():
+    f = {"id": "f", "type": "filter", "params": {"condition": "score > 0.8"}}
+    g = _g([SRC, DET, f, SER],
+           [{"from": ["src", "frame"], "to": ["det", "frame"]},
+            {"from": ["det", "detections"], "to": ["f", "in"]},
+            {"from": ["f", "out"], "to": ["ser", "detections"]}])
+    assert validate(g) is g
+
+
+def test_filter_labels_source_valid():
+    # the plan's own `label == "no hat"` style filter on classifier labels
+    crop = {"id": "crop", "type": "crop", "params": {}}
+    cls = {"id": "cls", "type": "classify", "params": {"model": "m"}}
+    f = {"id": "f", "type": "filter", "params": {"condition": 'label == "x"'}}
+    g = _g([SRC, DET, crop, cls, f, SER],
+           [{"from": ["src", "frame"], "to": ["det", "frame"]},
+            {"from": ["src", "frame"], "to": ["crop", "frame"]},
+            {"from": ["det", "detections"], "to": ["crop", "detections"]},
+            {"from": ["crop", "crops"], "to": ["cls", "crops"]},
+            {"from": ["cls", "labels"], "to": ["f", "in"]},
+            {"from": ["f", "out"], "to": ["ser", "labels"]}])
+    assert validate(g) is g
+
+
+def test_filter_rejects_frame():
+    f = {"id": "f", "type": "filter", "params": {"condition": "x > 0"}}
+    _expect(lambda: _g([SRC, f, SER],
+            [{"from": ["src", "frame"], "to": ["f", "in"]},
+             {"from": ["f", "out"], "to": ["ser", "detections"]}]),
+            "detections or labels")
+
+
 if __name__ == "__main__":
     n = 0
     for name, fn in sorted(globals().items()):

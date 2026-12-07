@@ -50,7 +50,7 @@ def run(graph: Graph, ctx: Context, max_frames: int | None = None) -> dict:
             if node.type == "serialize":
                 for r in out["records"]:
                     row = dict(r)
-                    row.setdefault("frame_id", frame.frame_id)
+                    row["frame_id"] = frame.frame_id
                     records.append(row)
         frames += 1
         if max_frames and frames >= max_frames:

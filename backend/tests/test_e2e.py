@@ -40,6 +40,7 @@ def test_e2e():
     r = recs[0]
     assert r["class_name"] == "person", r
     assert {"id", "label", "box", "frame_id"} <= set(r), r
+    assert any(x.get("label") for x in recs), "no row got a classifier label"
     for fmt in ("json", "csv", "txt"):
         assert export.export(recs, fmt).strip(), f"{fmt} export empty"
     print(f"e2e: {result['frames']} frames, {len(recs)} records, "

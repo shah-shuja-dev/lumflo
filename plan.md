@@ -310,7 +310,7 @@ Time figures are rough effort estimates, not commitments.
 | Phase | Deliverable | Done when | Est. |
 |---|---|---|---|
 | **0. Spike** | `vision-spike/bench.py` run on your laptop | You send `spike_results.json`; we pick default models and thread count from real numbers. | 1–2 days (you run it) |
-| **1. Engine** ✅ | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | **Done 2026-12-07: 25 tests pass; `people-count` runs headless on vtest.avi → JSON/CSV/TXT. `vehicle-type` validated, runs on any vehicle clip via `--source`.** | 4–6 days |
+| **1. Engine** ✅ | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | **Done 2026-12-07: 25 tests pass; `people-count` runs headless on vtest.avi → JSON/CSV/TXT. `vehicle-type` graph validated; its full detect→classify run on a real vehicle clip is still PENDING a CC traffic clip (open item 2).** | 4–6 days |
 | **2. API + sources** | Django, DRF, Channels, worker, Redis; webcam, RTSP, file sources; model registry and import wizard backend | `docker compose up` runs the workflow from the API; drop-oldest verified under a slowed model. | 5–7 days |
 | **3. Editor UI** | React Flow canvas, custom nodes, model-aware pickers, run controls, live preview + overlays, results table, downloads | A new user builds the demo workflow from scratch in under 5 minutes. | 7–10 days |
 | **4. Design pass** | Final dark and light themes, low-power mode, component sheet, accessibility checks | Matches approved screens side by side; WCAG AA on text; keyboard-operable canvas. | 4–5 days |

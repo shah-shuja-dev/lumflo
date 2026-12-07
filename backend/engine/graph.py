@@ -172,7 +172,6 @@ def validate(g: Graph) -> Graph:
             raise GraphError(
                 f"input {e.dst_node}.{e.dst_port} wired more than once")
         incoming[key] = e
-        _check_port_types(src, e.src_port, dst, e.dst_port)
 
     # required params and required inputs
     for n in g.nodes:
@@ -193,22 +192,38 @@ def validate(g: Graph) -> Graph:
                 f"node {n.id!r} (serialize) has no input connected")
 
     _assert_acyclic(g)
+    _check_types(g, specs, incoming)
     return g
 
 
-def _check_port_types(src: NodeSpec, sport: str, dst: NodeSpec, dport: str):
-    stype, dtype = src.outputs[sport], dst.inputs[dport]
-    # filter's input accepts any list payload (detections or labels)
-    if dport in dst.passthrough:
-        if stype not in _LISTY:
-            raise GraphError(
-                f"{dst.type}.{dport} accepts detections or labels, "
-                f"got {stype}")
-        return
-    if stype != dtype:
-        raise GraphError(
-            f"type mismatch: {src.type}.{sport} ({stype}) -> "
-            f"{dst.type}.{dport} ({dtype})")
+def _check_types(g: Graph, specs: dict, incoming: dict):
+    """Type-check every edge. A passthrough node (filter) carries its input
+    payload type through unchanged, so resolve its output type from the edge
+    feeding its 'in' port, in topological order (chained filters resolve)."""
+    out_type: dict[tuple[str, str], str] = {}
+    for nid in topo_order(g):
+        spec = specs[nid]
+        for port, static_t in spec.outputs.items():
+            if port in spec.passthrough:
+                e = incoming.get((nid, "in"))
+                out_type[(nid, port)] = (
+                    out_type[(e.src_node, e.src_port)] if e else static_t)
+            else:
+                out_type[(nid, port)] = static_t
+    for e in g.edges:
+        stype = out_type[(e.src_node, e.src_port)]
+        dst = specs[e.dst_node]
+        if e.dst_port in dst.passthrough:
+            if stype not in _LISTY:
+                raise GraphError(
+                    f"{dst.type}.{e.dst_port} accepts detections or labels, "
+                    f"got {stype}")
+        else:
+            dtype = dst.inputs[e.dst_port]
+            if stype != dtype:
+                raise GraphError(
+                    f"type mismatch: {e.src_node}.{e.src_port} ({stype}) -> "
+                    f"{e.dst_node}.{e.dst_port} ({dtype})")
 
 
 def _assert_acyclic(g: Graph):
