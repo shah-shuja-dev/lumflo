@@ -1,0 +1,31 @@
+id,class_name,score,label,label_score,box,frame_id
+0,bicycle,0.4547,bicycle-built-for-two,0.5345,"[883,471,1035,642]",0
+0,bicycle,0.7529,mountain bike,0.8304,"[838,477,1004,666]",1
+0,bicycle,0.5465,mountain bike,0.7218,"[830,499,973,685]",2
+0,bicycle,0.4524,mountain bike,0.4897,"[795,539,940,714]",3
+0,bicycle,0.5125,mountain bike,0.682,"[736,536,913,742]",4
+0,bicycle,0.51,mountain bike,0.5186,"[725,560,844,774]",5
+0,bicycle,0.6271,mountain bike,0.7663,"[690,607,834,806]",6
+1,bicycle,0.5804,motor scooter,0.0994,"[793,904,880,1074]",6
+0,bicycle,0.6735,mountain bike,0.3729,"[632,629,766,839]",7
+0,bicycle,0.7285,mountain bike,0.7116,"[606,651,768,875]",8
+1,motorcycle,0.4713,motor scooter,0.4455,"[864,742,1009,976]",8
+2,bicycle,0.371,bicycle-built-for-two,0.2008,"[1523,16,1603,130]",8
+0,motorcycle,0.6126,mountain bike,0.6299,"[554,686,731,912]",9
+1,motorcycle,0.5551,moped,0.205,"[892,719,1035,944]",9
+2,bicycle,0.3787,muzzle,0.1139,"[1536,14,1610,126]",9
+0,bicycle,0.578,mountain bike,0.7788,"[509,707,704,949]",10
+1,motorcycle,0.5224,motor scooter,0.1365,"[916,726,1061,906]",10
+0,bicycle,0.6659,mountain bike,0.9108,"[482,739,663,989]",11
+0,motorcycle,0.7614,mountain bike,0.6826,"[405,773,620,1036]",12
+1,motorcycle,0.3703,motor scooter,0.1725,"[976,648,1114,844]",12
+0,motorcycle,0.5678,motor scooter,0.1716,"[1006,616,1141,811]",13
+1,bicycle,0.4923,mountain bike,0.5076,"[362,839,575,1072]",13
+0,motorcycle,0.5394,tricycle,0.4456,"[1027,563,1165,782]",14
+1,bicycle,0.4275,bicycle-built-for-two,0.4447,"[335,886,524,1080]",14
+0,motorcycle,0.6407,mountain bike,0.559,"[252,887,481,1081]",15
+1,motorcycle,0.3947,tricycle,0.2957,"[1050,580,1183,759]",15
+0,motorcycle,0.4889,bicycle-built-for-two,0.5818,"[188,888,423,1090]",16
+1,motorcycle,0.4448,jinrikisha,0.1955,"[1074,554,1197,738]",16
+0,motorcycle,0.3629,jinrikisha,0.4699,"[1098,550,1208,711]",17
+0,motorcycle,0.4161,bicycle-built-for-two,0.1225,"[1225,390,1331,570]",24

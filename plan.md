@@ -310,7 +310,7 @@ Time figures are rough effort estimates, not commitments.
 | Phase | Deliverable | Done when | Est. |
 |---|---|---|---|
 | **0. Spike** | `vision-spike/bench.py` run on your laptop | You send `spike_results.json`; we pick default models and thread count from real numbers. | 1–2 days (you run it) |
-| **1. Engine** ✅ | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | **Done 2026-12-07: 25 tests pass; `people-count` runs headless on vtest.avi → JSON/CSV/TXT. `vehicle-type` graph validated; its full detect→classify run on a real vehicle clip is still PENDING a CC traffic clip (open item 2).** | 4–6 days |
+| **1. Engine** ✅ | Graph schema, validator, executor, node registry, exporters, CLI `lumflo run workflow.json` | **Done 2026-12-07: 25 tests pass; `people-count` runs headless on vtest.avi → JSON/CSV/TXT. `vehicle-type` run on a street clip → bicycles/motorcycles classified to ImageNet type synsets (mountain bike, motor scooter, moped, tricycle). Cars still TBD: nano misreads overhead/far cars, needs a street-level car clip.** | 4–6 days |
 | **2. API + sources** | Django, DRF, Channels, worker, Redis; webcam, RTSP, file sources; model registry and import wizard backend | `docker compose up` runs the workflow from the API; drop-oldest verified under a slowed model. | 5–7 days |
 | **3. Editor UI** | React Flow canvas, custom nodes, model-aware pickers, run controls, live preview + overlays, results table, downloads | A new user builds the demo workflow from scratch in under 5 minutes. | 7–10 days |
 | **4. Design pass** | Final dark and light themes, low-power mode, component sheet, accessibility checks | Matches approved screens side by side; WCAG AA on text; keyboard-operable canvas. | 4–5 days |
@@ -352,7 +352,8 @@ Time figures are rough effort estimates, not commitments.
 - yolox_nano @ 1 thread: detect p50 58.3 ms, classify p50 23.2 ms, e2e p50 80.7 ms, **11.16 fps**, peak RSS 121 MB.
 - Thread count is counterproductive here: nano drops to 9.0 fps (2 thr) and 7.4 fps (4 thr); tiny is slower than nano throughout. Default thread count = 1.
 - `spike_results.json` saved in `vision-spike/`. Caveat: only 1.4 GB system RAM was free (heavy apps not closed), so the *system* baseline is skewed; process RSS is clean.
-- **Engine (Phase 1) e2e, 2026-12-07:** detect→crop→classify→serialize runs headless on video (OpenCV `vtest.avi`); 25 tests pass (validator, restricted expr, exporter goldens, e2e); CLI writes JSON/CSV/TXT. Verified in the `.venv` on this laptop, not just a container.
+- **Engine (Phase 1) e2e, 2026-12-07:** detect→crop→classify→serialize runs headless on video (OpenCV `vtest.avi`); 28 tests pass (validator, restricted expr, exporter goldens, e2e); CLI writes JSON/CSV/TXT. `lumflo` console script installs via `pip install -e backend`. Verified in the `.venv` on this laptop, not just a container.
+- **vehicle→type demo, 2026-12-07:** `vehicle-type` on a street clip detected bicycles/motorcycles (yolox-nano, 0.37–0.76) and classified type (MobileNetV2 → mountain bike / motor scooter / moped), 30 records in JSON+CSV+TXT. Finding: yolox-nano@416 handles close/street-level subjects well but misreads overhead (parking-lot) and far-field cars — a model-capability limit, not a pipeline bug; a street-level car clip or a stronger detector is the fix.
 
 **Verified (in this container, not on your laptop):**
 - YOLOX-nano and YOLOX-tiny ONNX download and run; output shape `(1, 3549, 85)` matches the decoder.
