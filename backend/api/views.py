@@ -28,6 +28,20 @@ def _read_jsonl(path: Path) -> list[dict]:
 MODELS_DIR = Path(settings.BASE_DIR).parent / "models"
 
 
+def _start_inprocess(run_id):
+    """When no separate worker/Redis is configured (settings.INPROCESS_RUNS),
+    execute the run in a daemon thread in this process. The in-memory channel
+    layer then reaches the RunEventsConsumer in the same process, so a single
+    local `runserver` streams live events with no broker."""
+    if not settings.INPROCESS_RUNS:
+        return
+    import threading
+
+    from .runner import execute_run
+    threading.Thread(target=execute_run, args=(run_id,),
+                     name=f"lumflo-run-{run_id}", daemon=True).start()
+
+
 class WorkflowViewSet(viewsets.ModelViewSet):
     """CRUD for saved workflows, plus /validate and /{id}/export."""
     queryset = Workflow.objects.all()
@@ -61,6 +75,7 @@ class WorkflowViewSet(viewsets.ModelViewSet):
         run = Run.objects.create(
             workflow=wf, source_kind=kind, source_ref=ref,
             params=request.data.get("params", {}) or {})
+        _start_inprocess(run.id)
         return Response(RunSerializer(run).data, status=status.HTTP_201_CREATED)
 
 

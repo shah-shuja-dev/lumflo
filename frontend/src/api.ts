@@ -22,3 +22,9 @@ export const validateGraph = (graph: unknown) =>
 
 export const updateWorkflow = (id: number, name: string, graph: unknown) =>
   j(`/api/workflows/${id}/`, { method: 'PUT', body: JSON.stringify({ name, graph }) })
+
+export const createRun = (wfId: number, source_kind: string, source: string, params: object) =>
+  j(`/api/workflows/${wfId}/runs/`, { method: 'POST', body: JSON.stringify({ source_kind, source, params }) })
+
+export const stopRun = (runId: number) =>
+  j(`/api/runs/${runId}/stop/`, { method: 'POST', body: JSON.stringify({}) })

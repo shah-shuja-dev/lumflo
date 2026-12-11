@@ -5,7 +5,6 @@ import LumfloNode from './nodes/LumfloNode'
 import TopBar from './components/TopBar'
 import SideRail from './components/SideRail'
 import { useFlow } from './store'
-import { validateGraph } from './api'
 import demo from '../../workflows/people-count.json'
 
 const nodeTypes = { lumflo: LumfloNode }
@@ -25,8 +24,12 @@ function ToolRail() {
 function Dock() {
   const catalog = useFlow((s) => s.catalog)
   const addNode = useFlow((s) => s.addNode)
+  const runState = useFlow((s) => s.runState)
+  const live = useFlow((s) => s.live)
   const [open, setOpen] = useState(false)
   const types = Object.keys(catalog)
+  const label = runState === 'running' ? 'Running'
+    : runState === 'done' ? 'Done' : runState === 'error' ? 'Error' : 'Idle'
   return (
     <>
       {open && types.length > 0 && (
@@ -39,9 +42,9 @@ function Dock() {
         </div>
       )}
       <div id="dock">
-        <div className="status">
-          <b>Idle</b>
-          <div className="m"><span>00:00</span><span>— fps</span></div>
+        <div className={`status${runState === 'running' ? ' on' : ''}`}>
+          <b>{label}</b>
+          <div className="m"><span>{live.frames} frames</span><span>{live.fps ? live.fps.toFixed(1) : '—'} fps</span></div>
         </div>
         <div className="tabs">
           <button className={`btn${open ? ' on' : ''}`} aria-label="add node" onClick={() => setOpen((v) => !v)}><Plus size={18} /></button>
@@ -58,7 +61,7 @@ function Dock() {
 
 function Editor() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, isValidConnection,
-    importGraph, exportGraph, loadCatalogue, saveCurrent, theme } = useFlow()
+    importGraph, exportGraph, loadCatalogue, saveCurrent, startRun, stopRun, live, theme } = useFlow()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
@@ -67,10 +70,8 @@ function Editor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const onRun = async () => {
-    const { ok, body } = await validateGraph(exportGraph())
-    setMsg({ ok, text: ok ? 'graph valid' : (body.error ?? 'invalid graph') })
-  }
+  const onRun = () => { startRun() }
+  const onStop = () => { stopRun() }
   const onSave = async () => setMsg(await saveCurrent())
   const onExport = () => {
     const blob = new Blob([JSON.stringify(exportGraph(), null, 2)], { type: 'application/json' })
@@ -96,7 +97,7 @@ function Editor() {
         fitViewOptions={{ padding: 0.25 }}
         minZoom={0.2}
       />
-      <TopBar onRun={onRun} onSave={onSave} onImport={importGraph} onExport={onExport} />
+      <TopBar onRun={onRun} onStop={onStop} onSave={onSave} onImport={importGraph} onExport={onExport} />
       {msg && (
         <div className="stats l" role="status" style={{ top: 118, bottom: 'auto', color: msg.ok ? 'var(--run)' : 'var(--red)' }}>
           {msg.text}
@@ -105,8 +106,16 @@ function Editor() {
       <SideRail />
       <ToolRail />
       <Dock />
-      <div className="stats l"><div>FPS<b>—</b></div><div>DETECT<b>—</b></div><div>CLASSIFY<b>—</b></div></div>
-      <div className="stats r"><div>DROPPED<b>0</b></div><div>RAM<b>—</b></div><div>NODES<b>{nodes.length}</b></div></div>
+      <div className="stats l">
+        <div>FPS<b>{live.fps ? live.fps.toFixed(1) : '—'}</b></div>
+        <div>DETECT<b>{live.detectMs != null ? `${live.detectMs} ms` : '—'}</b></div>
+        <div>CLASSIFY<b>{live.classifyMs != null ? `${live.classifyMs} ms` : '—'}</b></div>
+      </div>
+      <div className="stats r">
+        <div>DROPPED<b>{live.dropped}</b></div>
+        <div>RAM<b>{live.rss ? `${live.rss} MB` : '—'}</b></div>
+        <div>NODES<b>{nodes.length}</b></div>
+      </div>
     </div>
   )
 }

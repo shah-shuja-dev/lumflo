@@ -56,6 +56,13 @@ CHANNEL_LAYERS = {
     )
 }
 
+# Run workflows inside the web process (a daemon thread) instead of needing a
+# separate `run_worker`. Defaults ON when there's no Redis, so a single local
+# `runserver` can run workflows out of the box; docker compose sets Redis and a
+# worker, which turns this off. Single-user local only (plan s4.1).
+INPROCESS_RUNS = os.environ.get(
+    'LUMFLO_INPROCESS_RUNS', '0' if _redis_url else '1') == '1'
+
 # Per-run record files (plan.md section 4.3: records persisted to the run store).
 RUNS_DIR = os.environ.get('LUMFLO_RUNS_DIR', str(BASE_DIR / 'runs'))
 

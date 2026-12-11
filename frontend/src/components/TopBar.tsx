@@ -5,8 +5,8 @@ import {
 } from 'lucide-react'
 import { useFlow } from '../store'
 
-export default function TopBar({ onRun, onSave, onImport, onExport }: {
-  onRun: () => void; onSave: () => void; onImport: (g: unknown) => void; onExport: () => void
+export default function TopBar({ onRun, onStop, onSave, onImport, onExport }: {
+  onRun: () => void; onStop: () => void; onSave: () => void; onImport: (g: unknown) => void; onExport: () => void
 }) {
   const wfName = useFlow((s) => s.wfName)
   const theme = useFlow((s) => s.theme)
@@ -40,7 +40,7 @@ export default function TopBar({ onRun, onSave, onImport, onExport }: {
           <button className="btn run" onClick={onRun}><Play size={16} /> Run</button>
           <button className="btn" aria-label="run options"><ChevronDown size={16} /></button>
         </div>
-        <button className="btn icon" aria-label="stop"><Square size={16} /></button>
+        <button className="btn icon" aria-label="stop" onClick={onStop}><Square size={16} /></button>
         <button className="btn icon" aria-label="save" onClick={onSave}><Save size={16} /></button>
         <button className="btn icon" aria-label="import" onClick={() => file.current?.click()}><Upload size={16} /></button>
         <button className="btn icon" aria-label="export" onClick={onExport}><Download size={16} /></button>

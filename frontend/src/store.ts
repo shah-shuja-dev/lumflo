@@ -4,11 +4,19 @@ import {
   type Node, type Edge, type Connection, type NodeChange, type EdgeChange,
 } from '@xyflow/react'
 import { graphToFlow, flowToGraph, resolveSourceType, canConnect } from './graph.js'
-import { fetchCatalogue, saveWorkflow, updateWorkflow } from './api'
+import { fetchCatalogue, saveWorkflow, updateWorkflow, createRun, stopRun as apiStopRun } from './api'
 import type { Catalog, LumfloNodeData, NodeSpec, PortType } from './types'
 import { PORT_VAR } from './types'
 
 type LNode = Node<LumfloNodeData>
+
+export interface RunLive {
+  fps: number; e2e: number; dropped: number; rss: number; frames: number
+  detectMs?: number; classifyMs?: number
+}
+
+// Live-run websocket, kept out of state (it isn't serialisable).
+let liveWs: WebSocket | null = null
 
 // Harness closures let the pure graph.js rules read the live flow graph.
 function harness(nodes: LNode[], edges: Edge[]) {
@@ -44,6 +52,14 @@ interface FlowState {
   theme: 'dark' | 'light'
   error: string | null
   workflowId: number | null
+  runId: number | null
+  runState: 'idle' | 'running' | 'done' | 'error'
+  preview: string | null
+  records: any[]
+  live: RunLive
+  startRun: () => Promise<void>
+  stopRun: () => Promise<void>
+  onRunEvent: (msg: { event: string; data: any }) => void
   loadCatalogue: () => Promise<void>
   importGraph: (g: any) => void
   exportGraph: () => any
@@ -66,6 +82,11 @@ export const useFlow = create<FlowState>((set, get) => ({
   theme: (localStorage.getItem('lumflo-theme') as 'dark' | 'light') || 'dark',
   error: null,
   workflowId: null,
+  runId: null,
+  runState: 'idle',
+  preview: null,
+  records: [],
+  live: { fps: 0, e2e: 0, dropped: 0, rss: 0, frames: 0 },
 
   spec: (t) => get().catalog[t],
 
@@ -88,6 +109,9 @@ export const useFlow = create<FlowState>((set, get) => ({
       wfName: flow.meta.name,
       schema: flow.meta.schema,
       workflowId: null,
+      runState: 'idle',
+      preview: null,
+      records: [],
     })
   },
 
@@ -132,6 +156,68 @@ export const useFlow = create<FlowState>((set, get) => ({
       return { ok: true, text: id ? 'updated on backend' : 'saved to backend' }
     } catch (e) {
       return { ok: false, text: String(e) }
+    }
+  },
+
+  startRun: async () => {
+    let id = get().workflowId
+    if (!id) {
+      await get().saveCurrent()
+      id = get().workflowId
+      if (!id) { set({ error: 'could not save workflow before run', runState: 'error' }); return }
+    }
+    // Source comes from the first source.* node; file sources fall back to the
+    // shipped demo clip until the Sources screen exists. ponytail: demo default.
+    const srcNode = get().nodes.find((n) => n.data.nodeType.startsWith('source.'))
+    const kind = srcNode ? srcNode.data.nodeType.split('.')[1] : 'file'
+    const path = (srcNode?.data.params as any)?.path
+    const source = path || 'tests/fixtures/vtest.avi'
+    try {
+      const run = await createRun(id, kind, source, { max_frames: 80 })
+      set({
+        runId: run.id, runState: 'running', records: [], preview: null, error: null,
+        live: { fps: 0, e2e: 0, dropped: 0, rss: 0, frames: 0 },
+      })
+      liveWs = new WebSocket(`ws://${location.host}/ws/runs/${run.id}/`)
+      liveWs.onmessage = (ev) => get().onRunEvent(JSON.parse(ev.data))
+      liveWs.onerror = () => {}
+    } catch (e) {
+      set({ runState: 'error', error: String(e) })
+    }
+  },
+
+  stopRun: async () => {
+    const id = get().runId
+    if (id) { try { await apiStopRun(id) } catch { /* ignore */ } }
+    if (liveWs) { liveWs.close(); liveWs = null }
+    set({ runState: 'idle' })
+  },
+
+  onRunEvent: ({ event, data }) => {
+    if (event === 'frame') {
+      set({ preview: `data:image/jpeg;base64,${data.jpeg}` })
+    } else if (event === 'stats') {
+      const nodes = get().nodes
+      const msOf = (t: string) => {
+        const n = nodes.find((x) => x.data.nodeType === t)
+        return n ? data.nodes?.[n.id] : undefined
+      }
+      set({
+        live: {
+          fps: data.fps ?? 0, e2e: data.e2e_ms ?? 0, dropped: data.dropped ?? 0,
+          rss: data.rss_mb ?? 0, frames: data.frame_id ?? 0,
+          detectMs: msOf('detect'), classifyMs: msOf('classify'),
+        },
+      })
+    } else if (event === 'record') {
+      set({ records: [...get().records, data].slice(-50) })
+    } else if (event === 'done') {
+      if (liveWs) { liveWs.close(); liveWs = null }
+      set({
+        runState: data.status === 'error' ? 'error' : 'done',
+        error: data.error || get().error,
+        live: { ...get().live, dropped: data.dropped ?? get().live.dropped, frames: data.frames ?? get().live.frames },
+      })
     }
   },
 
