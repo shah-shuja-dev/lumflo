@@ -113,3 +113,16 @@ class RunApiTests(APITestCase):
                 self.assertEqual(c["Content-Type"], "text/csv")
                 bad = self.client.get(f"/api/runs/{rid}/results/?format=xml")
                 self.assertEqual(bad.status_code, 400)
+
+
+class NodeCatalogueApiTests(APITestCase):
+    def test_nodes_endpoint_exposes_catalogue(self):
+        r = self.client.get("/api/nodes/")
+        self.assertEqual(r.status_code, status.HTTP_200_OK, r.content)
+        self.assertIn("nodes", r.data)
+        self.assertIn("port_colors", r.data)
+        by_type = {n["type"]: n for n in r.data["nodes"]}
+        # filter is polymorphic: its in/out ports pass the payload type through
+        self.assertEqual(by_type["filter"]["passthrough"], ["in", "out"])
+        self.assertEqual(by_type["detect"]["outputs"], {"detections": "detections"})
+        self.assertTrue(by_type["source.file"]["is_source"])

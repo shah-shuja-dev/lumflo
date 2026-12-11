@@ -8,7 +8,8 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from engine.export import export as export_records
-from engine.graph import Graph, GraphError, validate as validate_graph
+from engine.graph import (CATALOGUE, PORT_COLORS, Graph, GraphError,
+                          validate as validate_graph)
 
 from .crypto import encrypt_url
 from .models import Run, Workflow
@@ -85,6 +86,24 @@ class RunViewSet(viewsets.ReadOnlyModelViewSet):
                             status=status.HTTP_400_BAD_REQUEST)
         text = export_records(_read_jsonl(run.jsonl_path), fmt)
         return HttpResponse(text, content_type=_CTYPE[fmt])
+
+
+class NodeCatalogue(views.APIView):
+    """Expose the engine node catalogue (plan.md section 5.2) so the editor's
+    node palette and drag-time type check read the same ports and types the
+    server-side validator enforces. Static data; cache client-side."""
+
+    def get(self, request):
+        nodes = [{
+            "type": spec.type,
+            "inputs": spec.inputs,
+            "outputs": spec.outputs,
+            "required_params": list(spec.required_params),
+            "required_inputs": list(spec.required_inputs),
+            "is_source": spec.is_source,
+            "passthrough": list(spec.passthrough),
+        } for spec in CATALOGUE.values()]
+        return Response({"nodes": nodes, "port_colors": PORT_COLORS})
 
 
 class ModelsList(views.APIView):
