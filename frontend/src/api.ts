@@ -19,3 +19,6 @@ export const validateGraph = (graph: unknown) =>
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ graph }),
   }).then(async (r) => ({ ok: r.ok, body: await r.json() }))
+
+export const updateWorkflow = (id: number, name: string, graph: unknown) =>
+  j(`/api/workflows/${id}/`, { method: 'PUT', body: JSON.stringify({ name, graph }) })

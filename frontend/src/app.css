@@ -84,3 +84,10 @@ body{background:var(--page);font-family:Inter,system-ui,sans-serif;color:var(--t
 .stats b{color:var(--text);font-weight:600;margin-left:6px}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---- node palette (dock +) ---- */
+#palette{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;z-index:7}
+.palette-grid{display:flex;flex-wrap:wrap;gap:8px;max-width:520px;justify-content:center}
+.palette-grid .chip{cursor:pointer;border:1px solid transparent}
+.palette-grid .chip:hover{color:var(--text);border-color:var(--border)}
+#dock .tabs .btn.on{background:var(--tabon);color:var(--tabon-fg);box-shadow:0 8px 18px rgba(0,0,0,.3)}

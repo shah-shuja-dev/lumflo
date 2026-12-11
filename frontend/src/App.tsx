@@ -5,7 +5,7 @@ import LumfloNode from './nodes/LumfloNode'
 import TopBar from './components/TopBar'
 import SideRail from './components/SideRail'
 import { useFlow } from './store'
-import { validateGraph, saveWorkflow } from './api'
+import { validateGraph } from './api'
 import demo from '../../workflows/people-count.json'
 
 const nodeTypes = { lumflo: LumfloNode }
@@ -23,27 +23,42 @@ function ToolRail() {
 }
 
 function Dock() {
+  const catalog = useFlow((s) => s.catalog)
+  const addNode = useFlow((s) => s.addNode)
+  const [open, setOpen] = useState(false)
+  const types = Object.keys(catalog)
   return (
-    <div id="dock">
-      <div className="status">
-        <b>Idle</b>
-        <div className="m"><span>00:00</span><span>— fps</span></div>
+    <>
+      {open && types.length > 0 && (
+        <div id="palette" className="card">
+          <div className="palette-grid">
+            {types.map((t) => (
+              <button key={t} className="chip" onClick={() => { addNode(t); setOpen(false) }}>{t}</button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div id="dock">
+        <div className="status">
+          <b>Idle</b>
+          <div className="m"><span>00:00</span><span>— fps</span></div>
+        </div>
+        <div className="tabs">
+          <button className={`btn${open ? ' on' : ''}`} aria-label="add node" onClick={() => setOpen((v) => !v)}><Plus size={18} /></button>
+          <button className="btn" aria-label="history"><History size={18} /></button>
+          <button className="btn" aria-label="models"><Box size={18} /></button>
+          <button className="btn" aria-label="sources"><Video size={18} /></button>
+          <button className="btn" aria-label="theme"><Sun size={18} /></button>
+          <button className="btn" aria-label="settings"><Settings size={18} /></button>
+        </div>
       </div>
-      <div className="tabs">
-        <button className="btn" aria-label="add node"><Plus size={18} /></button>
-        <button className="btn" aria-label="history"><History size={18} /></button>
-        <button className="btn" aria-label="models"><Box size={18} /></button>
-        <button className="btn" aria-label="sources"><Video size={18} /></button>
-        <button className="btn" aria-label="theme"><Sun size={18} /></button>
-        <button className="btn" aria-label="settings"><Settings size={18} /></button>
-      </div>
-    </div>
+    </>
   )
 }
 
 function Editor() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, isValidConnection,
-    importGraph, exportGraph, loadCatalogue, theme } = useFlow()
+    importGraph, exportGraph, loadCatalogue, saveCurrent, theme } = useFlow()
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
@@ -56,15 +71,7 @@ function Editor() {
     const { ok, body } = await validateGraph(exportGraph())
     setMsg({ ok, text: ok ? 'graph valid' : (body.error ?? 'invalid graph') })
   }
-  const onSave = async () => {
-    try {
-      const g = exportGraph()
-      await saveWorkflow(g.name || 'untitled', g)
-      setMsg({ ok: true, text: 'saved to backend' })
-    } catch (e) {
-      setMsg({ ok: false, text: String(e) })
-    }
-  }
+  const onSave = async () => setMsg(await saveCurrent())
   const onExport = () => {
     const blob = new Blob([JSON.stringify(exportGraph(), null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
@@ -84,6 +91,7 @@ function Editor() {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         isValidConnection={isValidConnection}
+        style={{ width: 'calc(100% - 340px)' }}
         fitView
         fitViewOptions={{ padding: 0.25 }}
         minZoom={0.2}

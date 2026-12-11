@@ -4,7 +4,7 @@ import {
   type Node, type Edge, type Connection, type NodeChange, type EdgeChange,
 } from '@xyflow/react'
 import { graphToFlow, flowToGraph, resolveSourceType, canConnect } from './graph.js'
-import { fetchCatalogue } from './api'
+import { fetchCatalogue, saveWorkflow, updateWorkflow } from './api'
 import type { Catalog, LumfloNodeData, NodeSpec, PortType } from './types'
 import { PORT_VAR } from './types'
 
@@ -43,6 +43,7 @@ interface FlowState {
   schema: number
   theme: 'dark' | 'light'
   error: string | null
+  workflowId: number | null
   loadCatalogue: () => Promise<void>
   importGraph: (g: any) => void
   exportGraph: () => any
@@ -51,6 +52,8 @@ interface FlowState {
   onConnect: (c: Connection) => void
   isValidConnection: (c: Connection | Edge) => boolean
   toggleTheme: () => void
+  addNode: (nodeType: string) => void
+  saveCurrent: () => Promise<{ ok: boolean; text: string }>
   spec: (nodeType: string) => NodeSpec | undefined
 }
 
@@ -62,6 +65,7 @@ export const useFlow = create<FlowState>((set, get) => ({
   schema: 1,
   theme: (localStorage.getItem('lumflo-theme') as 'dark' | 'light') || 'dark',
   error: null,
+  workflowId: null,
 
   spec: (t) => get().catalog[t],
 
@@ -83,6 +87,7 @@ export const useFlow = create<FlowState>((set, get) => ({
       edges: colourEdges(get().catalog, flow.nodes as LNode[], flow.edges),
       wfName: flow.meta.name,
       schema: flow.meta.schema,
+      workflowId: null,
     })
   },
 
@@ -102,6 +107,32 @@ export const useFlow = create<FlowState>((set, get) => ({
     const { catalog, nodes, edges } = get()
     const h = harness(nodes, edges)
     return canConnect(catalog, h.typeOf, h.incomingOf, h.hasEdgeInto, c as Connection)
+  },
+
+  addNode: (nodeType) => {
+    const n = get().nodes.length
+    const id = `${nodeType.replace(/[^a-z]/g, '')}-${Date.now().toString(36).slice(-4)}`
+    const node: LNode = {
+      id,
+      type: 'lumflo',
+      position: { x: 220 + (n % 6) * 46, y: 230 + (n % 6) * 46 },
+      data: { nodeType, params: {} },
+    }
+    set({ nodes: [...get().nodes, node] })
+  },
+
+  saveCurrent: async () => {
+    try {
+      const g = get().exportGraph()
+      const id = get().workflowId
+      const res = id
+        ? await updateWorkflow(id, g.name || 'untitled', g)
+        : await saveWorkflow(g.name || 'untitled', g)
+      set({ workflowId: res.id })
+      return { ok: true, text: id ? 'updated on backend' : 'saved to backend' }
+    } catch (e) {
+      return { ok: false, text: String(e) }
+    }
   },
 
   toggleTheme: () => {
