@@ -1,0 +1,37 @@
+/* Design tokens copied verbatim from design/index.html (the approved source of
+   truth). Dark is default; [data-theme="light"] overrides. Do not eyeball new
+   values from the PNGs — edit design/index.html and re-copy. */
+:root {
+  --page:#08080a;
+  --bg1:#17171b; --bg2:#0c0c0e; --dot:rgba(255,255,255,.07);
+  --surface:linear-gradient(150deg,#323237 0%,#242428 55%,#1f1f23 100%);
+  --panel:#1a1a1d; --field:#141416; --btn:linear-gradient(150deg,#2f2f34,#222226);
+  --text:#f4f4f6; --text2:#d2d2d8; --muted:#8e8e98; --border:rgba(255,255,255,.07); --hi:rgba(255,255,255,.09);
+  --raise:-6px -6px 16px rgba(255,255,255,.028), 10px 12px 26px rgba(0,0,0,.6);
+  --raise-s:-3px -3px 8px rgba(255,255,255,.03), 5px 6px 12px rgba(0,0,0,.5);
+  --sink:inset 3px 4px 9px rgba(0,0,0,.65), inset -2px -2px 6px rgba(255,255,255,.035);
+  --blue:#76b6fc; --yellow:#e6f65c; --green:#62df80; --red:#ff6669; --pink:#f08ad0; --violet:#a78bfa; --white:#f4f4f6;
+  --edge:rgba(255,255,255,.26); --edge-glow:rgba(255,255,255,.12);
+  --solid-bg:#fff; --solid-fg:#0e0e10; --run:#85eba9;
+  --glass:linear-gradient(150deg,rgba(62,54,72,.62),rgba(34,32,40,.58)); --glass-b:rgba(255,255,255,.14);
+  --sel-glow:rgba(230,246,92,.34); --sel-b:rgba(230,246,92,.42); --run-glow:rgba(118,182,252,.5); --run-b:rgba(118,182,252,.35);
+  --logo-dot:#e6f65c; --chip-ok:#62df80; --chip-bad:#ff6669; --chip-fg:#0a0a0c; --tabon:#fff; --tabon-fg:#111;
+  --shadow-dock:0 24px 60px rgba(0,0,0,.55);
+}
+[data-theme="light"] {
+  --page:#d9dde5;
+  --bg1:#f1f3f7; --bg2:#e2e6ee; --dot:rgba(30,40,60,.13);
+  --surface:linear-gradient(150deg,#fbfcfe 0%,#eef0f5 60%,#e7eaf0 100%);
+  --panel:#e3e7ee; --field:#dce1e9; --btn:linear-gradient(150deg,#fbfcfe,#e9ecf2);
+  --text:#14171d; --text2:#2a2f39; --muted:#586070; --border:rgba(255,255,255,.85); --hi:rgba(255,255,255,.9);
+  --raise:-7px -7px 16px rgba(255,255,255,.95), 10px 12px 24px rgba(140,154,178,.42);
+  --raise-s:-3px -3px 8px rgba(255,255,255,.95), 5px 6px 12px rgba(140,154,178,.4);
+  --sink:inset 3px 3px 8px rgba(140,154,178,.5), inset -3px -3px 8px rgba(255,255,255,.95);
+  --blue:#3a8cf0; --yellow:#b8c91a; --green:#27b955; --red:#ef4a4f; --pink:#dc58b4; --violet:#7656ee; --white:#2a2f39;
+  --edge:rgba(40,52,75,.34); --edge-glow:rgba(255,255,255,.7);
+  --solid-bg:#14171d; --solid-fg:#fff; --run:#1e9f4b;
+  --glass:linear-gradient(150deg,rgba(255,255,255,.72),rgba(236,238,248,.6)); --glass-b:rgba(255,255,255,.95);
+  --sel-glow:rgba(184,201,26,.38); --sel-b:rgba(150,168,0,.5); --run-glow:rgba(58,140,240,.34); --run-b:rgba(58,140,240,.4);
+  --logo-dot:#a9bb00; --chip-ok:#27b955; --chip-bad:#ef4a4f; --chip-fg:#fff; --tabon:#14171d; --tabon-fg:#fff;
+  --shadow-dock:0 24px 50px rgba(120,134,160,.38);
+}
