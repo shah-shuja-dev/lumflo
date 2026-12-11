@@ -8,7 +8,7 @@ body{background:var(--page);font-family:Inter,system-ui,sans-serif;color:var(--t
   background:radial-gradient(1200px 800px at 50% 42%,var(--bg1),var(--bg2) 78%)}
 #stage::before{content:"";position:absolute;inset:0;pointer-events:none;
   background-image:radial-gradient(var(--dot) 1.1px,transparent 1.4px);background-size:24px 24px}
-.react-flow{background:transparent!important}
+.react-flow{background:transparent!important;width:calc(100% - 340px)}
 .react-flow__attribution{display:none}
 .react-flow__edge-path{stroke:var(--edge);stroke-width:1.5}
 .react-flow__handle{width:11px;height:11px;border:0;box-shadow:0 0 0 3.5px var(--panel),0 0 12px currentColor}

@@ -65,3 +65,48 @@ export function flowToGraph(flow, meta = {}) {
   }))
   return { schema: meta.schema ?? 1, name: meta.name ?? '', nodes, edges }
 }
+
+// ---- connection validity (mirrors engine/graph.py _check_types) ------------
+// filter is polymorphic: its 'out' type is whatever feeds its 'in'. Resolve it
+// by following edges back, recursively, with a seen-set against cycles — the
+// same resolution the server validator does in topological order.
+/**
+ * @param {object} catalog  type -> NodeSpec ({inputs,outputs,passthrough})
+ * @param {(id:string)=>string} nodeTypeOf
+ * @param {(id:string,port:string)=>[string,string]|null} incomingOf  edge into (id,port)
+ * @returns {string|undefined} the port's payload type, or undefined if unknowable
+ */
+export function resolveSourceType(catalog, nodeTypeOf, incomingOf, nodeId, port, seen = new Set()) {
+  const spec = catalog[nodeTypeOf(nodeId)]
+  if (!spec) return undefined
+  if (!spec.passthrough.includes(port)) return spec.outputs[port]
+  if (seen.has(nodeId)) return undefined
+  seen.add(nodeId)
+  const inPort = spec.passthrough.find((p) => Object.prototype.hasOwnProperty.call(spec.inputs, p))
+  const inc = inPort ? incomingOf(nodeId, inPort) : null
+  if (!inc) return undefined // unwired filter: type not yet known
+  return resolveSourceType(catalog, nodeTypeOf, incomingOf, inc[0], inc[1], seen)
+}
+
+/**
+ * Can this connection be made? One edge per input port, and type match, with
+ * filter's polymorphic in/out. When the source type can't be known yet (an
+ * unwired filter), stay lenient and let the server validator decide on Run.
+ * @param {(id:string,port:string)=>boolean} hasEdgeInto
+ * @param {{source?:string,sourceHandle?:string|null,target?:string,targetHandle?:string|null}} c
+ */
+export function canConnect(catalog, nodeTypeOf, incomingOf, hasEdgeInto, c) {
+  const { source, sourceHandle, target, targetHandle } = c
+  if (!source || !target || !sourceHandle || !targetHandle) return false
+  if (source === target) return false
+  if (hasEdgeInto(target, targetHandle)) return false
+  const dstSpec = catalog[nodeTypeOf(target)]
+  if (!dstSpec) return false
+  const st = resolveSourceType(catalog, nodeTypeOf, incomingOf, source, sourceHandle)
+  if (dstSpec.passthrough.includes(targetHandle)) {
+    return st === undefined || st === 'detections' || st === 'labels'
+  }
+  const dt = dstSpec.inputs[targetHandle]
+  if (!dt) return false
+  return st === undefined || st === dt
+}

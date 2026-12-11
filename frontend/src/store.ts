@@ -3,29 +3,34 @@ import {
   applyNodeChanges, applyEdgeChanges, addEdge,
   type Node, type Edge, type Connection, type NodeChange, type EdgeChange,
 } from '@xyflow/react'
-import { graphToFlow, flowToGraph } from './graph.js'
+import { graphToFlow, flowToGraph, resolveSourceType, canConnect } from './graph.js'
 import { fetchCatalogue } from './api'
 import type { Catalog, LumfloNodeData, NodeSpec, PortType } from './types'
 import { PORT_VAR } from './types'
 
 type LNode = Node<LumfloNodeData>
 
-// Static output type of a port. filter is polymorphic (passthrough): its real
-// type depends on what feeds its 'in' port, so we can't know it structurally.
-// ponytail: approximate passthrough as 'detections' for edge colour only; the
-// demos have no filter, and the server validator remains the source of truth.
-function outType(cat: Catalog, nodeType: string, port: string): PortType | undefined {
-  const spec = cat[nodeType]
-  if (!spec) return undefined
-  if (spec.passthrough.includes(port)) return 'detections'
-  return spec.outputs[port]
+// Harness closures let the pure graph.js rules read the live flow graph.
+function harness(nodes: LNode[], edges: Edge[]) {
+  return {
+    typeOf: (id: string) => nodes.find((n) => n.id === id)?.data.nodeType ?? '',
+    incomingOf: (id: string, port: string): [string, string] | null => {
+      const e = edges.find((x) => x.target === id && x.targetHandle === port)
+      return e && e.sourceHandle ? [e.source, e.sourceHandle] : null
+    },
+    hasEdgeInto: (id: string, port: string) =>
+      edges.some((x) => x.target === id && x.targetHandle === port),
+  }
 }
 
+// Colour each edge by its source port's resolved type (filter passthrough and
+// all) so a chained filter still carries the right colour.
 function colourEdges(cat: Catalog, nodes: LNode[], edges: Edge[]): Edge[] {
-  const typeOf = (id: string) => nodes.find((n) => n.id === id)?.data.nodeType
+  const h = harness(nodes, edges)
   return edges.map((e) => {
-    const nt = e.source ? typeOf(e.source) : undefined
-    const pt = nt && e.sourceHandle ? outType(cat, nt, e.sourceHandle) : undefined
+    const pt = e.sourceHandle
+      ? (resolveSourceType(cat, h.typeOf, h.incomingOf, e.source, e.sourceHandle) as PortType | undefined)
+      : undefined
     return pt ? { ...e, style: { ...e.style, stroke: `var(${PORT_VAR[pt]})`, strokeWidth: 1.6 } } : e
   })
 }
@@ -90,25 +95,13 @@ export const useFlow = create<FlowState>((set, get) => ({
   onConnect: (c) => {
     if (!get().isValidConnection(c)) return
     const { catalog, nodes } = get()
-    const next = addEdge(c, get().edges)
-    set({ edges: colourEdges(catalog, nodes, next) })
+    set({ edges: colourEdges(catalog, nodes, addEdge(c, get().edges)) })
   },
 
-  // Mirror the server validator's edge rules (engine/graph.py _check_types):
-  // one edge per input port, and type match — with filter's polymorphic in/out.
   isValidConnection: (c) => {
-    const { source, sourceHandle, target, targetHandle } = c as Connection
-    if (!source || !target || !sourceHandle || !targetHandle) return false
-    if (source === target) return false
-    const { catalog, edges, nodes } = get()
-    if (edges.some((e) => e.target === target && e.targetHandle === targetHandle)) return false
-    const srcType = catalog[nodes.find((n) => n.id === source)?.data.nodeType ?? '']
-    const dstSpec = catalog[nodes.find((n) => n.id === target)?.data.nodeType ?? '']
-    if (!srcType || !dstSpec) return false
-    const st = srcType.passthrough.includes(sourceHandle) ? 'detections' : srcType.outputs[sourceHandle]
-    if (!st) return false
-    if (dstSpec.passthrough.includes(targetHandle)) return st === 'detections' || st === 'labels'
-    return st === dstSpec.inputs[targetHandle]
+    const { catalog, nodes, edges } = get()
+    const h = harness(nodes, edges)
+    return canConnect(catalog, h.typeOf, h.incomingOf, h.hasEdgeInto, c as Connection)
   },
 
   toggleTheme: () => {

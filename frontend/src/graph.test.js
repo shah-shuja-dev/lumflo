@@ -39,3 +39,64 @@ test('lays out nodes that arrive without a pos', () => {
   assert.equal(flow.nodes.length, 2)
   for (const n of flow.nodes) assert.ok(Number.isFinite(n.position.x) && Number.isFinite(n.position.y))
 })
+
+// ---- connection validity (filter polymorphism) ----------------------------
+import { resolveSourceType, canConnect } from './graph.js'
+
+const CAT = {
+  'source.file': { inputs: {}, outputs: { frame: 'frame' }, passthrough: [] },
+  detect: { inputs: { frame: 'frame' }, outputs: { detections: 'detections' }, passthrough: [] },
+  crop: { inputs: { frame: 'frame', detections: 'detections' }, outputs: { crops: 'crops' }, passthrough: [] },
+  classify: { inputs: { crops: 'crops' }, outputs: { labels: 'labels' }, passthrough: [] },
+  filter: { inputs: { in: 'detections' }, outputs: { out: 'detections' }, passthrough: ['in', 'out'] },
+  serialize: { inputs: { labels: 'labels', detections: 'detections', masks: 'masks' }, outputs: { records: 'records' }, passthrough: [] },
+}
+
+// nodes: { id: type }. edges: { source, sourceHandle, target, targetHandle }.
+function harness(nodes, edges) {
+  return {
+    typeOf: (id) => nodes[id],
+    incomingOf: (id, port) => {
+      const e = edges.find((x) => x.target === id && x.targetHandle === port)
+      return e ? [e.source, e.sourceHandle] : null
+    },
+    hasEdgeInto: (id, port) => edges.some((x) => x.target === id && x.targetHandle === port),
+  }
+}
+
+test('filter fed labels resolves its out port to labels', () => {
+  const nodes = { cls: 'classify', flt: 'filter' }
+  const edges = [{ source: 'cls', sourceHandle: 'labels', target: 'flt', targetHandle: 'in' }]
+  const h = harness(nodes, edges)
+  assert.equal(resolveSourceType(CAT, h.typeOf, h.incomingOf, 'flt', 'out'), 'labels')
+})
+
+test('filter out (resolved to labels) connects to serialize.labels', () => {
+  const nodes = { cls: 'classify', flt: 'filter', ser: 'serialize' }
+  const edges = [{ source: 'cls', sourceHandle: 'labels', target: 'flt', targetHandle: 'in' }]
+  const h = harness(nodes, edges)
+  assert.equal(canConnect(CAT, h.typeOf, h.incomingOf, h.hasEdgeInto,
+    { source: 'flt', sourceHandle: 'out', target: 'ser', targetHandle: 'labels' }), true)
+})
+
+test('frame -> filter.in is refused (filter takes detections or labels)', () => {
+  const nodes = { src: 'source.file', flt: 'filter' }
+  const h = harness(nodes, [])
+  assert.equal(canConnect(CAT, h.typeOf, h.incomingOf, h.hasEdgeInto,
+    { source: 'src', sourceHandle: 'frame', target: 'flt', targetHandle: 'in' }), false)
+})
+
+test('frame -> classify.crops is refused (type mismatch)', () => {
+  const nodes = { src: 'source.file', cls: 'classify' }
+  const h = harness(nodes, [])
+  assert.equal(canConnect(CAT, h.typeOf, h.incomingOf, h.hasEdgeInto,
+    { source: 'src', sourceHandle: 'frame', target: 'cls', targetHandle: 'crops' }), false)
+})
+
+test('a second edge into an already-wired input is refused', () => {
+  const nodes = { det: 'detect', crop: 'crop', det2: 'detect' }
+  const edges = [{ source: 'det', sourceHandle: 'detections', target: 'crop', targetHandle: 'detections' }]
+  const h = harness(nodes, edges)
+  assert.equal(canConnect(CAT, h.typeOf, h.incomingOf, h.hasEdgeInto,
+    { source: 'det2', sourceHandle: 'detections', target: 'crop', targetHandle: 'detections' }), false)
+})
