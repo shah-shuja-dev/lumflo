@@ -1,1 +1,0 @@
-{"root":["./src/app.tsx","./src/api.ts","./src/graph.js","./src/graph.test.js","./src/main.tsx","./src/store.ts","./src/types.ts","./src/components/siderail.tsx","./src/components/topbar.tsx","./src/nodes/lumflonode.tsx"],"errors":true,"version":"5.9.3"}
